@@ -1,8 +1,8 @@
 param(
     [string]$GameRoot = "C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord",
     [string]$PlayerSettlementRoot = "C:\Program Files (x86)\Steam\steamapps\workshop\content\261550\3720376888",
-    [string]$ExpectedBannerlordVersion = "1.5.6",
-    [string]$ExpectedWarSailsVersion = "1.3.6",
+    [string]$ExpectedBannerlordVersion = "1.5.7",
+    [string]$ExpectedWarSailsVersion = "1.3.7",
     [string]$ExpectedPlayerSettlementVersion = "7.5.0",
     [string]$HarmonyRoot = "C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord\Modules\Bannerlord.Harmony",
     [string]$DeployRoot
@@ -102,7 +102,7 @@ Assert-Equal "Player Settlement" $ExpectedPlayerSettlementVersion `
 
 [xml]$betaManifest = Get-Content -LiteralPath `
     (Join-Path $repo "Module\SubModule.xml") -Raw
-Assert-Equal "Beta module ID" $moduleId $betaManifest.Module.Id.value
+Assert-Equal "Release module ID" $moduleId $betaManifest.Module.Id.value
 Assert-Equal "Save-facing launcher version" "v0.9.15" $betaManifest.Module.Version.value
 $harmonyDependency = $betaManifest.SelectSingleNode('/Module/DependedModules/DependedModule[@Id="Bannerlord.Harmony"]')
 $harmonyMetadata = $betaManifest.SelectSingleNode('/Module/DependedModuleMetadatas/DependedModuleMetadata[@id="Bannerlord.Harmony"]')
@@ -111,9 +111,9 @@ if ($null -eq $harmonyDependency -or $null -eq $harmonyMetadata -or
     $harmonyMetadata.order -ne 'LoadBeforeThis') {
     throw "Harmony must be required by identity and load order without a distribution-version pin"
 }
-Assert-Equal "Beta Native dependency" "v$ExpectedBannerlordVersion" `
+Assert-Equal "Release Native dependency" "v$ExpectedBannerlordVersion" `
     (($betaManifest.Module.DependedModules.DependedModule | Where-Object Id -eq "Native").DependentVersion)
-Assert-Equal "Beta War Sails dependency" "v$ExpectedWarSailsVersion" `
+Assert-Equal "Release War Sails dependency" "v$ExpectedWarSailsVersion" `
     (($betaManifest.Module.DependedModules.DependedModule | Where-Object Id -eq "NavalDLC").DependentVersion)
 
 $binary = Join-Path $repo "Module\bin\Win64_Shipping_Client\$moduleId.dll"
@@ -121,7 +121,7 @@ if (-not (Test-Path -LiteralPath $binary)) {
     throw "Missing beta binary: $binary"
 }
 
-Write-Output "Beta binary: $binary"
+Write-Output "Release binary: $binary"
 
 & (Join-Path $repo "VerifyFleetCompatibility.ps1") -GameRoot $GameRoot
 if ($LASTEXITCODE -ne 0) {
@@ -261,8 +261,8 @@ try {
     Assert-Equal "Stable assembly identity" "0.9.21.0" $assemblyVersion
     $fileVersionAttribute = $moduleAssembly.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyFileVersionAttribute' }
     $infoVersionAttribute = $moduleAssembly.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyInformationalVersionAttribute' }
-    Assert-Equal "Binary file version" "0.9.24.0" $fileVersionAttribute.ConstructorArguments[0].Value
-    Assert-Equal "Beta release version" "0.9.24-beta.1" $infoVersionAttribute.ConstructorArguments[0].Value
+    Assert-Equal "Binary file version" "0.9.26.0" $fileVersionAttribute.ConstructorArguments[0].Value
+    Assert-Equal "Release version" "0.9.26" $infoVersionAttribute.ConstructorArguments[0].Value
 } finally {
     $moduleAssembly.Dispose()
 }
@@ -280,4 +280,4 @@ if (-not [string]::IsNullOrWhiteSpace($DeployRoot)) {
     Assert-Equal "Deployed binary SHA256" $sourceHash $deployedHash
 }
 
-Write-Output "Static beta verification passed. Campaign and Workshop-installed artifact checks remain mandatory."
+Write-Output "Static release verification passed. Hands-on campaign checks remain unperformed unless separately recorded."

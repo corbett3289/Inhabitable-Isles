@@ -54,10 +54,10 @@ namespace BLWarsailsInhabitableIslands
             _redirectedCalls = 0;
             try
             {
-                if (IslandCompatibility.RuntimeBannerlordVersion != "1.5.6" ||
-                    IslandCompatibility.RuntimeWarSailsVersion != "1.3.6")
+                if (IslandCompatibility.RuntimeBannerlordVersion != "1.5.7" ||
+                    IslandCompatibility.RuntimeWarSailsVersion != "1.3.7")
                 {
-                    return Block("requires Bannerlord 1.5.6 / War Sails 1.3.6", out reason);
+                    return Block("requires Bannerlord 1.5.7 / War Sails 1.3.7", out reason);
                 }
 
                 Assembly playerSettlement = typeof(PlayerSettlementBehaviour).Assembly;
@@ -140,7 +140,7 @@ namespace BLWarsailsInhabitableIslands
                         patch.PatchMethod.DeclaringType == typeof(PlayerSettlementAiCompatibilityPatch) &&
                         patch.PatchMethod.Name == nameof(Transpiler));
                 _status = _applied
-                    ? "active (verified 1.5.6 siege-scoring caller redirect)"
+                    ? "active (verified 1.5.7 siege-scoring caller redirect)"
                     : "blocked: required siege-scoring caller redirect was not installed";
             }
             catch (Exception ex)

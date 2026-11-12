@@ -36,6 +36,15 @@ namespace BLWarsailsInhabitableIslands
         {
             try
             {
+                PlayerSettlementCraftingCompatibility.Shutdown();
+            }
+            catch (Exception ex)
+            {
+                Debug.Print("[BLWarsailsInhabitableIslands] Failed to remove crafting compatibility patches: " + ex);
+            }
+
+            try
+            {
                 _harmony?.UnpatchAll(HarmonyId);
             }
             catch (Exception ex)
@@ -102,6 +111,12 @@ namespace BLWarsailsInhabitableIslands
             }
 
             PlayerSettlementAiCompatibilityPatch.VerifyApplied(_harmony);
+            PlayerSettlementCraftingCompatibility.Install(_harmony);
+            if (!PlayerSettlementCraftingCompatibility.VerifyApplied())
+            {
+                Debug.Print("[BLWarsailsInhabitableIslands] Player Settlement crafting compatibility is not ready: " +
+                    PlayerSettlementCraftingCompatibility.Status);
+            }
             Debug.Print(
                 "[BLWarsailsInhabitableIslands] " +
                 IslandCompatibility.GetStatus());

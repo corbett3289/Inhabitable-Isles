@@ -1,8 +1,8 @@
 param(
     [string]$GameRoot = "C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord",
     [string]$PlayerSettlementRoot = "C:\Program Files (x86)\Steam\steamapps\workshop\content\261550\3720376888",
-    [string]$ExpectedBannerlordVersion = "1.5.6",
-    [string]$ExpectedWarSailsVersion = "1.3.6",
+    [string]$ExpectedBannerlordVersion = "1.5.7",
+    [string]$ExpectedWarSailsVersion = "1.3.7",
     [string]$ExpectedPlayerSettlementVersion = "7.5.0",
     [string]$HarmonyRoot = "C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord\Modules\Bannerlord.Harmony",
     [switch]$AllowVersionMismatch,

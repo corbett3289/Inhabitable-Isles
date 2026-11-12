@@ -18,6 +18,7 @@ steam_workshop_uploader.txt
 SteamWorkshop/WorkshopCreateLocal.xml
 SteamWorkshop/WorkshopUpdateLocal.xml
 SteamWorkshop/WorkshopDescriptionOnlyLocal.xml
+SteamWorkshop/*Local.xml
 
 # Reports and private game data
 crashreport*/
