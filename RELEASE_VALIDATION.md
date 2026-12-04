@@ -61,10 +61,18 @@ Verified candidate DLL SHA-256:
 
 Packaging was executed successfully. The archive contains exactly those six allowed entries and all source/ZIP entry hashes agree. Artifact: `Inhabitable_Isles_BL-1.5.7_WS-1.3.7_v0.9.26.zip`; ZIP SHA-256 `069612302A4BFFE2F111C603EECE7DF0271ADBBFD05F0F94CF38A7208E64389C`. Its side-by-side package-verification.json records individual payload hashes.
 
-Main Workshop publication and post-download verification: **pending Steam sign-in refresh handoff**; no completed new main-item upload is recorded here.
+Main Workshop publication completed on **3 December 2026**, using the official uploader to update existing item **3767263102**. Fresh Steam SDK queries confirmed public visibility, the unchanged main title, the 1.5.7 tag, the v0.9.26 description and required items **Player Settlement 3720376888** and **Harmony 2859188632**.
 Local engine_config.txt was backed up and only `cheat_mode = 0` was changed to `cheat_mode = 1`. The before/after comparison confirms every other setting is preserved. LauncherData.xml remains unchanged. Evidence and original files are under the local `isles157-release-20261111/rollback` artifact folder.
 
-Steam opened a **Refresh Sign In** dialog stating that the account logged in on another computer. The SDK reports `BLoggedOn=False`; publication, exact live-payload backup and final downloaded-main test setup are waiting for the user to refresh Steam sign-in. No new main upload has been attempted.
+The November Steam sign-in blocker was resolved before publication. The old live payload and full listing metadata were downloaded and hash-verified for rollback. The live old DLL differed from the separately preserved local 1.5.2 build; both were retained rather than assuming the local build was identical to the previous upload.
+
+The 3 December revalidation repeated both verifiers successfully, including all **68 assertions**. Installed dependencies remained PS 7.5.0 / Fixes 1.0.0.0, Harmony 2.4.2.0 and ButterLib 2.12.0 / UIExtenderEx 3.0.3; MCM had updated to **5.13.1**, and the probes passed with that version.
+
+The public main item was subscribed/downloaded through Steam. All **five** downloaded payload files matched the staged release by relative path, byte count and SHA-256, including DLL `EF0D1F49BF55278B4C2E824903DC311A3EBE0C43A54AA2C1F57CF27B76545EA5`. An initial low-priority request returned cached old content; the final subscribed download and independent verifier confirmed the current artifact.
+
+Only the main item is now subscribed for local Isles testing. Inactive legacy files were preserved outside the game's module search paths; exactly one discoverable `BLWarsailsInhabitableIslands` module remains, at Workshop item 3767263102, selected in the launcher. Cheats remain enabled. No game or campaign was launched as part of this publication.
+
+The official uploader reads `XmlDocument.FirstChild` instead of `DocumentElement`, so task XML must omit the XML declaration. The first attempt executed no tasks and left the live item unchanged; the corrected task completed successfully. Its final `Console.ReadKey` wait was closed only after the upload-complete log and fresh public metadata were verified. Local task generation now omits the declaration.
 
 ## Hands-on campaign checks — pending
 
