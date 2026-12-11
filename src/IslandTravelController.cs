@@ -460,6 +460,13 @@ namespace BLWarsailsInhabitableIslands
                 return;
             }
 
+            // Port entry can leave an arrival order aimed at the water. Recovering
+            // that order from inside town would send the player back out to sea.
+            if (party == MobileParty.MainParty && party.CurrentSettlement != null)
+            {
+                return;
+            }
+
             CampaignVec2 target = party.MoveTargetPoint;
             Settlement settlement = party.TargetSettlement;
             if (settlement != null)
