@@ -6,6 +6,8 @@ On December 10, 2026, the exact Bannerlord 1.5.7 / War Sails 1.3.7 build, static
 
 Steam accepted the v0.9.27 update to existing item **3767263102** at 8:24 p.m. Eastern on December 10. The owner page identifies manifest **4420934430626652183** as awaiting moderator approval. The last approved revision is v0.9.26 and the Steam client still downloaded its five verified files. The new description, title, tags, preview and required items were verified on the submitted update. The five previous payload files and their metadata were retained for rollback.
 
+Nexus Mods added the verified v0.9.27 ZIP as primary file **76135** on the existing mod **14504**. The public Files page showed the new version and listed v0.9.26 under Old files. Nexus was still scanning the new archive when checked.
+
 ## v0.9.26 validation record
 
 Target: **Bannerlord 1.5.7 / War Sails 1.3.7**, Player Settlement 7.5.0 Steam fork.
