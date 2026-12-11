@@ -1,4 +1,12 @@
-# Inhabitable Isles v0.9.26 validation
+# Inhabitable Isles release validation
+
+## v0.9.27 port arrival hotfix
+
+On December 10, 2026, the exact Bannerlord 1.5.7 / War Sails 1.3.7 build, static and fleet checks, and all 68 compatibility probe assertions passed. The ZIP hash is `D9D01F0ACF3962545601CA9249ED8D3EFC2F1630CCC34AD8698CACD9504C944B`. Its DLL hash is `4B3AD4135967C711D72D6EF36E96D2F9986D6FBA2B231AA6DCDC021072AD97BB`. The port entry and Manage Garrison sequence still needs an in-game retest.
+
+Steam accepted the v0.9.27 update to existing item **3767263102** at 8:24 p.m. Eastern on December 10. The owner page identifies manifest **4420934430626652183** as awaiting moderator approval. The last approved revision is v0.9.26 and the Steam client still downloaded its five verified files. The new description, title, tags, preview and required items were verified on the submitted update. The five previous payload files and their metadata were retained for rollback.
+
+## v0.9.26 validation record
 
 Target: **Bannerlord 1.5.7 / War Sails 1.3.7**, Player Settlement 7.5.0 Steam fork.
 Destination: existing main Workshop item **3767263102**.
