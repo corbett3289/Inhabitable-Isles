@@ -1,4 +1,4 @@
-# Inhabitable Isles v0.9.26 — release and campaign checks
+# Inhabitable Isles v0.9.27 — release and campaign checks
 
 Target: Bannerlord 1.5.7 / War Sails 1.3.7, Player Settlement 7.5.0 Steam fork. The maintainer requested main Workshop publication before hands-on testing. Record actual results in RELEASE_VALIDATION.md; publication does not turn remaining rows into passes.
 
@@ -6,7 +6,7 @@ Target: Bannerlord 1.5.7 / War Sails 1.3.7, Player Settlement 7.5.0 Steam fork. 
 
 1. Verify complete game/DLC downloads and exact installed module versions. Record Steam build ID and dependency hashes.
 2. Run BuildLocal.ps1 without mismatch overrides, VerifyBeta.ps1, and Verify157Compatibility.ps1. Require API/signature/identity checks, fleet fixtures, both crafting caller patches and the AI caller patch, negative gates, teardown and missing-patch readiness to pass.
-3. Preserve module ID, launcher v0.9.15 and assembly 0.9.21.0; release/file versions are 0.9.26 / 0.9.26.0. Do not change save keys or import the Homesteads branch.
+3. Preserve module ID, launcher v0.9.15 and assembly 0.9.21.0. Release and file versions are 0.9.27 and 0.9.27.0.
 4. Build the allowlisted package, reopen it and verify every entry hash. Preserve rollback copies of old main files; the 1.5.6 beta and deprecated 1.4.8 content stay unchanged.
 5. Update Workshop item 3767263102, retaining Harmony and Player Settlement required-item links. Describe exact targets and outstanding gameplay checks.
 6. Download the updated main item and verify payload hashes, public visibility, title/version and requirements. Source hashes alone do not prove the distributed payload.
@@ -22,6 +22,7 @@ Target: Bannerlord 1.5.7 / War Sails 1.3.7, Player Settlement 7.5.0 Steam fork. 
 - Run blwii.compat: supported versions, native-first profile, both crafting redirects and AI redirect active, no failed required patches, creation listener attached, expected 22 imported surfaces. Investigate baseline changes.
 - Test paused/unpaused single/double-click landing, red-marker terrain, walking, island crossings, embarkation, native-port return, remote settlement clicks, mainland travel, follow modifiers and Ctrl+Click parley.
 - Confirm town/castle/village construction; verify pre-save repair, first hourly/daily ticks, crafting orders, production, gates/ports, trade and fisherman output.
+- Sail into a player-built island town through its port. Wait at the menu, go to the town center and keep, and open Manage Garrison. Verify that the party stays in town and can transfer troops, close the screen and depart normally. Repeat from the same town's land gate and a mainland port.
 - Load a copied existing Player Settlement save including custom towns. Check crafting slots and menus without duplicate orders or removed-method errors.
 - Save/reload after construction, island idle time, an NPC crossing and hideout-state changes. Preserve the original save.
 - Observe villagers, caravans, convoys, companions, nobles and armies arriving/departing; respect Have Fleet off/on and retire only managed temporary ferries.

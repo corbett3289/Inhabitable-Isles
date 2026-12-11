@@ -3,7 +3,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$release = '0.9.26'
+$release = '0.9.27'
 $moduleId = 'BLWarsailsInhabitableIslands'
 $binary = Join-Path $PSScriptRoot "Module\bin\Win64_Shipping_Client\$moduleId.dll"
 $manifestPath = Join-Path $PSScriptRoot 'Module\SubModule.xml'
@@ -12,7 +12,7 @@ if ($manifest.Module.Id.value -ne $moduleId -or $manifest.Module.Version.value -
     throw 'Unexpected module identity; packaging stopped.'
 }
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($binary)
-if ($version.FileVersion -ne '0.9.26.0' -or $version.ProductVersion -ne $release) {
+if ($version.FileVersion -ne "$release.0" -or $version.ProductVersion -ne $release) {
     throw "Build v$release before packaging. Found $($version.FileVersion) / $($version.ProductVersion)."
 }
 
