@@ -1,5 +1,15 @@
 # Inhabitable Isles release validation
 
+## v0.9.28 companion patrol update
+
+On December 13, 2026, the exact Bannerlord 1.5.7 / War Sails 1.3.7 build, static and fleet checks, and all 76 compatibility assertions passed. The patrol probe reproduced the native exception before patching, verified delegation to the base radius, checked threat scaling for a patrol with a target, and confirmed that a settlement patrol keeps its town and port through the captured and resumed order. The in-game companion patrol retest is pending.
+
+The verified ZIP hash is `DFE49FD4265BF08C66741E6E2B90EECA5B9072691A062A7E5669B1B192A081F4`. The module DLL hash is `A8BE8FAB4D427949FDD97338FB915DD4601DBD8CF11D3A9BA2B40D963B2A170F`.
+
+Steam accepted v0.9.28 on Workshop item **3767263102** at 6:15 p.m. Eastern on December 13. The submitted update showed manifest **5166183523136047710** awaiting moderation. Steam's last approved revision was v0.9.26, and all five files delivered by Steam matched that revision. The title, tags, preview and required items were verified against the prior submission. Verified rollback copies of v0.9.26 and v0.9.27 were retained.
+
+Nexus Mods listed v0.9.28 as the primary download for mod **14504**, file **76606**. The v0.9.27 file remains under Old files. Nexus began scanning the new archive after upload.
+
 ## v0.9.27 port arrival hotfix
 
 On December 10, 2026, the exact Bannerlord 1.5.7 / War Sails 1.3.7 build, static and fleet checks, and all 68 compatibility probe assertions passed. The ZIP hash is `D9D01F0ACF3962545601CA9249ED8D3EFC2F1630CCC34AD8698CACD9504C944B`. Its DLL hash is `4B3AD4135967C711D72D6EF36E96D2F9986D6FBA2B231AA6DCDC021072AD97BB`. The port entry and Manage Garrison sequence still needs an in-game retest.
