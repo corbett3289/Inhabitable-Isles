@@ -261,8 +261,8 @@ try {
     Assert-Equal "Stable assembly identity" "0.9.21.0" $assemblyVersion
     $fileVersionAttribute = $moduleAssembly.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyFileVersionAttribute' }
     $infoVersionAttribute = $moduleAssembly.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyInformationalVersionAttribute' }
-    Assert-Equal "Binary file version" "0.9.27.0" $fileVersionAttribute.ConstructorArguments[0].Value
-    Assert-Equal "Release version" "0.9.27" $infoVersionAttribute.ConstructorArguments[0].Value
+    Assert-Equal "Binary file version" "0.9.28.0" $fileVersionAttribute.ConstructorArguments[0].Value
+    Assert-Equal "Release version" "0.9.28" $infoVersionAttribute.ConstructorArguments[0].Value
 } finally {
     $moduleAssembly.Dispose()
 }

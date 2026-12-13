@@ -1,6 +1,6 @@
 # Inhabitable Isles — Bannerlord 1.5.7
 
-Release **v0.9.27** targets exactly **Bannerlord 1.5.7 / War Sails 1.3.7**, with the tested Player Settlement 7.5.0 Steam fork. It updates the [main Steam Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3767263102). The separate [1.5.6 beta](https://steamcommunity.com/sharedfiles/filedetails/?id=3833378968) and [deprecated 1.4.8 release](https://steamcommunity.com/sharedfiles/filedetails/?id=3799429144) retain their own game targets.
+Release **v0.9.28** targets exactly **Bannerlord 1.5.7 / War Sails 1.3.7**, with the tested Player Settlement 7.5.0 Steam fork. Download from the [main Steam Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3767263102) or [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/14504?tab=files). The separate [1.5.6 beta](https://steamcommunity.com/sharedfiles/filedetails/?id=3833378968) and [deprecated 1.4.8 release](https://steamcommunity.com/sharedfiles/filedetails/?id=3799429144) retain their own game targets.
 
 See [RELEASE_VALIDATION.md](RELEASE_VALIDATION.md) for build, publication and campaign test results.
 
@@ -12,7 +12,11 @@ See [RELEASE_VALIDATION.md](RELEASE_VALIDATION.md) for build, publication and ca
 
 The original Nexus Player Settlement distribution is not established as interchangeable with the tested fork. Homesteads support remains a separate development branch and is **not included** in this main update. Install and enable only one Isles variant; every variant shares module ID `BLWarsailsInhabitableIslands`.
 
-## Changes in v0.9.27
+## Changes in v0.9.28
+
+Companion parties keep their settlement and port target when Isles resumes a patrol after a crossing. If a lord party at sea is patrolling a point without a settlement target, the War Sails radius calculation uses the base model. The reported exception and the patrol order were tested against the installed game assemblies. The in-game retest is pending.
+
+## Changes carried forward from v0.9.27
 
 Isles now pauses background route recovery while the player party is inside a settlement. This prevents it from replaying an old port arrival order and pulling the party out while the town menu is open. The change addresses a likely cause of the reported Manage Garrison crash after entering a player-built island town through its port. The reported case still needs an in-game retest.
 
@@ -30,7 +34,7 @@ Island navigation, ports, village logistics, emergency NPC ferries, hideouts, si
 
 Back up saves and test copies. Disable duplicate Workshop/manual/Vortex Isles installations. Load Harmony and the provider's frameworks before the official campaign modules, Player Settlement and Isles, respecting framework requirements.
 
-The launcher shows **v0.9.15** for save compatibility. The assembly version is **0.9.21.0** and the release file version is **0.9.27.0**.
+The launcher shows **v0.9.15** for save compatibility. The assembly version is **0.9.21.0** and the release file version is **0.9.28.0**.
 
 Maintainer cheat setup changes only `cheat_mode = 1` in the existing `engine_config.txt`, after a backup and while the game is closed. Ctrl+Click on empty campaign-map land can position a test party quickly; entity clicks are also used by native parley. Teleportation does not validate sailing or landing: cross the shoreline normally from a ship, disembark, walk, re-embark and return to port.
 

@@ -3,7 +3,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$release = '0.9.27'
+$release = '0.9.28'
 $moduleId = 'BLWarsailsInhabitableIslands'
 $binary = Join-Path $PSScriptRoot "Module\bin\Win64_Shipping_Client\$moduleId.dll"
 $manifestPath = Join-Path $PSScriptRoot 'Module\SubModule.xml'
