@@ -1049,7 +1049,14 @@ namespace BLWarsailsInhabitableIslands
 
                         break;
                     case AiBehavior.PatrolAroundPoint:
-                        if (IsValidPosition(context.FinalTarget))
+                        if (context.FinalSettlement != null)
+                        {
+                            party.SetMovePatrolAroundSettlement(
+                                context.FinalSettlement,
+                                context.FinalNavigationType,
+                                context.IsTargetingPort);
+                        }
+                        else if (IsValidPosition(context.FinalTarget))
                         {
                             party.SetMovePatrolAroundPoint(
                                 context.FinalTarget,
@@ -1658,6 +1665,34 @@ namespace BLWarsailsInhabitableIslands
                 null,
                 mobileParty,
                 isTargetingPort);
+        }
+    }
+
+    [HarmonyPatch(typeof(MobileParty), nameof(MobileParty.SetMovePatrolAroundSettlement))]
+    internal static class IslandPatrolSettlementCommandPatch
+    {
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MobileParty __instance,
+            Settlement settlement,
+            MobileParty.NavigationType navigationType,
+            bool isTargetingPort)
+        {
+            if (settlement == null || IslandTravelController.IsIssuingNativeMove)
+            {
+                return true;
+            }
+
+            CampaignVec2 point = isTargetingPort
+                ? settlement.PortPosition
+                : settlement.GatePosition;
+            return !IslandTravelController.TryHandleMove(
+                __instance,
+                point,
+                navigationType,
+                AiBehavior.PatrolAroundPoint,
+                settlement,
+                isTargetingPort: isTargetingPort);
         }
     }
 

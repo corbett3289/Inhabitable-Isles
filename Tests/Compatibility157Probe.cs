@@ -3,15 +3,18 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Serialization;
 using HarmonyLib;
 
 internal static class Compatibility157Probe
 {
     private const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+    private const BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
     private static string[] _directories;
     private static int _assertions;
     private static MethodBase _faultTarget;
     private static bool _faultSeen;
+    private static object[] _capturedPatrolRoute;
 
     private static int Main(string[] args)
     {
@@ -66,6 +69,7 @@ internal static class Compatibility157Probe
                 Check(!Ready(crafting), "missing owner is not release ready");
                 TestCraftingPatches(crafting, core, owner);
                 TestAiPatch(ai, fixes, core, owner);
+                TestNavalPatrols(module, core, owner);
             }
             Console.WriteLine("1.5.7 " + args[0] + " verification passed: " + _assertions + " assertions.");
             Console.WriteLine("No crafting caller, campaign callback or game-engine entry point was invoked.");
@@ -150,6 +154,113 @@ internal static class Compatibility157Probe
         Check((bool)Call(ai, "VerifyApplied", core), "AI reinstall verifies");
         core.UnpatchAll(owner);
         Check(!(bool)Call(ai, "VerifyApplied", core), "AI final teardown clean");
+    }
+
+    private static void TestNavalPatrols(Assembly module, Harmony core, string owner)
+    {
+        Assembly campaign = Assembly.Load("TaleWorlds.CampaignSystem");
+        Type partyType = campaign.GetType("TaleWorlds.CampaignSystem.Party.MobileParty", true);
+        Type settlementType = campaign.GetType("TaleWorlds.CampaignSystem.Settlements.Settlement", true);
+        Type positionType = campaign.GetType("TaleWorlds.CampaignSystem.CampaignVec2", true);
+        Type baseType = campaign.GetType("TaleWorlds.CampaignSystem.GameComponents.DefaultMobilePartyAIModel", true);
+        Type navalType = Assembly.Load("NavalDLC").GetType("NavalDLC.GameComponents.NavalDLCMobilePartyAIModel", true);
+        object model = Activator.CreateInstance(navalType);
+        navalType.GetMethod("Initialize").Invoke(model, new[] { Activator.CreateInstance(baseType) });
+        object party = FormatterServices.GetUninitializedObject(partyType);
+        object sea = Activator.CreateInstance(positionType);
+        object land = Activator.CreateInstance(positionType);
+        SetField(land, "IsOnLand", true);
+        SetField(party, "<IsLordParty>k__BackingField", true);
+        SetField(party, "_isCurrentlyAtSea", true);
+        MethodInfo radius = navalType.GetMethod("GetPatrolRadius", new[] { partyType, positionType });
+        Harmony fixtures = new Harmony(owner + ".patrol-fixtures");
+        try
+        {
+            // Simulate an already validated coordinate without an engine map.
+            fixtures.Patch(positionType.GetMethod("IsValid"),
+                prefix: new HarmonyMethod(typeof(Compatibility157Probe), nameof(ValidFixturePosition)));
+            bool crashed = false;
+            try { radius.Invoke(model, new[] { party, sea }); }
+            catch (TargetInvocationException ex) when (ex.InnerException is NullReferenceException) { crashed = true; }
+            Check(crashed, "stock sea lord point patrol dereferences a missing settlement");
+
+            Type patch = module.GetType("BLWarsailsInhabitableIslands.NavalPatrolRadiusPatch", true);
+            core.CreateClassProcessor(patch).Patch();
+            Check((float)radius.Invoke(model, new[] { party, sea }) == 0f, "patched sea point patrol uses default base radius");
+
+            fixtures.Patch(baseType.GetMethod("GetPatrolRadius"),
+                prefix: new HarmonyMethod(typeof(Compatibility157Probe), nameof(FixtureBaseRadius)));
+            Check((float)radius.Invoke(model, new[] { party, sea }) == 20f, "patched sea point patrol preserves a custom base radius");
+            Check((float)radius.Invoke(model, new[] { party, land }) == 20f, "land point still uses native base path");
+            SetField(party, "_isCurrentlyAtSea", false);
+            Check((float)radius.Invoke(model, new[] { party, sea }) == 0f, "lord on land keeps the native water radius rule");
+            SetField(party, "_isCurrentlyAtSea", true);
+
+            // Both factions are null in this fixture, so native scaling uses
+            // the settlement threat and applies a 0.75 multiplier at threat 1.
+            fixtures.Patch(partyType.GetProperty("MapFaction").GetGetMethod(),
+                prefix: new HarmonyMethod(typeof(Compatibility157Probe), nameof(SkipFixtureMethod)));
+            object settlement = FormatterServices.GetUninitializedObject(settlementType);
+            SetField(settlement, "<NearbyNavalThreatIntensity>k__BackingField", 1f);
+            SetField(party, "_targetSettlement", settlement);
+            Check((float)radius.Invoke(model, new[] { party, sea }) == 15f, "targeted naval patrol retains native threat scaling");
+
+            core.CreateClassProcessor(module.GetType("BLWarsailsInhabitableIslands.IslandPatrolSettlementCommandPatch", true)).Patch();
+            core.CreateClassProcessor(module.GetType("BLWarsailsInhabitableIslands.IslandPatrolPointCommandPatch", true)).Patch();
+            Type controller = module.GetType("BLWarsailsInhabitableIslands.IslandTravelController", true);
+            object patrol = Enum.Parse(partyType.GetProperty("DefaultBehavior", Instance).PropertyType, "PatrolAroundPoint");
+            object naval = Enum.Parse(partyType.GetProperty("DesiredAiNavigationType", Instance).PropertyType, "Naval");
+            SetField(settlement, "<PortPosition>k__BackingField", sea);
+            SetField(settlement, "<GatePosition>k__BackingField", land);
+            SetField(party, "_targetSettlement", null);
+            MethodInfo handleMove = controller.GetMethod("TryHandleMove", Static);
+            fixtures.Patch(handleMove,
+                prefix: new HarmonyMethod(typeof(Compatibility157Probe), nameof(CapturePatrolRoute)));
+            partyType.GetMethod("SetMovePatrolAroundSettlement").Invoke(party, new[] { settlement, naval, true });
+            fixtures.Unpatch(handleMove, HarmonyPatchType.Prefix, fixtures.Id);
+            object[] route = _capturedPatrolRoute;
+            Check(route != null && ReferenceEquals(route[0], party) && Equals(route[1], sea) &&
+                Equals(route[2], naval) && Equals(route[3], patrol) &&
+                ReferenceEquals(route[4], settlement) && (bool)route[6],
+                "settlement patrol forwards its port and town before the native point command");
+
+            fixtures.Patch(partyType.GetProperty("IsMainParty", Instance).GetGetMethod(true),
+                prefix: new HarmonyMethod(typeof(Compatibility157Probe), nameof(SkipFixtureMethod)));
+            Type aiType = campaign.GetType("TaleWorlds.CampaignSystem.Party.MobilePartyAi", true);
+            SetField(party, "<Ai>k__BackingField", FormatterServices.GetUninitializedObject(aiType));
+            object context = Activator.CreateInstance(controller.GetNestedType("TravelContext", BindingFlags.NonPublic), true);
+            SetField(context, "Party", route[0]);
+            SetField(context, "FinalTarget", route[1]);
+            SetField(context, "FinalNavigationType", route[2]);
+            SetField(context, "FinalBehavior", route[3]);
+            SetField(context, "FinalSettlement", route[4]);
+            SetField(context, "IsTargetingPort", route[6]);
+            Call(controller, "ResumeOriginalBehavior", context);
+            Check(ReferenceEquals(partyType.GetProperty("TargetSettlement").GetValue(party), settlement) &&
+                (bool)partyType.GetProperty("IsTargetingPort").GetValue(party) &&
+                Equals(partyType.GetProperty("DefaultBehavior", Instance).GetValue(party), patrol),
+                "resumed island patrol restores its settlement and port through the native command");
+        }
+        finally
+        {
+            _capturedPatrolRoute = null;
+            core.UnpatchAll(owner);
+            fixtures.UnpatchAll(fixtures.Id);
+        }
+    }
+
+    private static void SetField(object instance, string name, object value) =>
+        instance.GetType().GetField(name, Instance).SetValue(instance, value);
+
+    private static bool ValidFixturePosition(ref bool __result) { __result = true; return false; }
+    private static bool FixtureBaseRadius(ref float __result) { __result = 20f; return false; }
+    private static bool SkipFixtureMethod() => false;
+
+    private static bool CapturePatrolRoute(object[] __args, ref bool __result)
+    {
+        _capturedPatrolRoute = __args;
+        __result = true;
+        return false;
     }
 
     private static void TestRegistration(Assembly module)
