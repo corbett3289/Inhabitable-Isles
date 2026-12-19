@@ -1,4 +1,4 @@
-INHABITABLE ISLES v0.9.28
+INHABITABLE ISLES v0.9.29
 Bannerlord 1.5.7 / War Sails 1.3.7
 
 Requires one compatible Harmony installation and Player Settlement 7.5.0,
@@ -8,6 +8,11 @@ Install dependencies separately; none of their files are bundled.
 This release updates main Workshop item 3767263102. Separate 1.5.6 beta and
 deprecated 1.4.8 downloads target their own game versions. Enable only ONE Isles
 variant: all share module ID BLWarsailsInhabitableIslands.
+
+v0.9.29 keeps sea-only trade convoys on native naval routes at island ports.
+Isles preserves valid port coordinates and requires a real sailing path before
+offering a fallback route. Stalled convoys can retry their orders or resume
+normal trade destination selection. The offshore pileup needs a campaign retest.
 
 v0.9.28 keeps the settlement and port target when a patrol resumes after an
 island crossing. War Sails uses the base patrol radius when a sea point patrol
@@ -45,7 +50,7 @@ not a mod feature or bundled config. Ctrl+Click empty land can position a party.
 Native parley also uses Ctrl+Click on entities. Test actual sailing/landing
 separately because teleportation skips those transitions.
 
-Release 0.9.28, file 0.9.28.0. Launcher compatibility version v0.9.15 and
+Release 0.9.29, file 0.9.29.0. Launcher compatibility version v0.9.15 and
 assembly identity 0.9.21.0 are intentionally preserved.
 
 Main Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3767263102

@@ -86,17 +86,18 @@ namespace BLWarsailsInhabitableIslands
             if (_bypassMovePatch ||
                 mobileParty == null ||
                 !IsCampaignMapReady() ||
+                IslandConvoyRouting.IsNavalConvoy(mobileParty) ||
                 mobileParty.AttachedTo != null ||
                 mobileParty.IsTransitionInProgress)
             {
                 return false;
             }
 
-            bool targetsImportedLand = TryNormalizeImportedLandTarget(
-                point,
-                out CampaignVec2 landTarget);
-            if (targetsImportedLand)
+            bool targetsImportedLand = false;
+            if (!isTargetingPort &&
+                TryNormalizeImportedLandTarget(point, out CampaignVec2 landTarget))
             {
+                targetsImportedLand = true;
                 point = landTarget;
                 navigationType = MobileParty.NavigationType.Default;
             }
@@ -224,6 +225,7 @@ namespace BLWarsailsInhabitableIslands
             if (party == null ||
                 !party.IsActive ||
                 party == MobileParty.MainParty ||
+                IslandConvoyRouting.IsNavalConvoy(party) ||
                 party.MapEvent != null ||
                 party.AttachedTo != null ||
                 party.IsGarrison ||
@@ -431,6 +433,7 @@ namespace BLWarsailsInhabitableIslands
             VisitorFirstSeen.Clear();
             NextVisitorReleaseTime.Clear();
             LoggedTransitionFallbacks.Clear();
+            IslandConvoyRouting.Reset();
             _visitorSweepScheduled = false;
             _nextVisitorSweepTime = CampaignTime.Zero;
             _maintenanceElapsedSeconds = 0f;
@@ -464,6 +467,12 @@ namespace BLWarsailsInhabitableIslands
             // that order from inside town would send the player back out to sea.
             if (party == MobileParty.MainParty && party.CurrentSettlement != null)
             {
+                return;
+            }
+
+            if (IslandConvoyRouting.IsNavalConvoy(party))
+            {
+                IslandConvoyRouting.RecoverStalledRoute(party);
                 return;
             }
 
@@ -601,6 +610,7 @@ namespace BLWarsailsInhabitableIslands
             return party != null &&
                    party.IsActive &&
                    party != MobileParty.MainParty &&
+                   !IslandConvoyRouting.IsNavalConvoy(party) &&
                    party.MapEvent == null &&
                    party.AttachedTo == null &&
                    !party.IsGarrison &&
@@ -1456,7 +1466,8 @@ namespace BLWarsailsInhabitableIslands
         {
             try
             {
-                if (IslandTravelController.IsIssuingNativeMove)
+                if (IslandTravelController.IsIssuingNativeMove ||
+                    IslandConvoyRouting.IsNavalConvoy(__instance))
                 {
                     return true;
                 }
@@ -1498,8 +1509,21 @@ namespace BLWarsailsInhabitableIslands
                 return true;
             }
 
-            if (settlement != null &&
-                settlement.HasPort &&
+            if (IslandConvoyRouting.IsNavalConvoy(__instance))
+            {
+                if (settlement.HasPort &&
+                    !settlement.PortPosition.IsOnLand &&
+                    (IslandSettlementIntegration.IsManagedIslandTown(settlement) ||
+                     IslandSettlementIntegration.IsManagedIslandTown(__instance.CurrentSettlement)))
+                {
+                    isTargetingThePort = true;
+                    navigationType = MobileParty.NavigationType.Naval;
+                }
+
+                return true;
+            }
+
+            if (settlement.HasPort &&
                 IslandSettlementIntegration.IsIslandSettlement(
                     settlement,
                     out IslandRecord targetIsland))

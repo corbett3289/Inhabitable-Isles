@@ -52,6 +52,80 @@ namespace BLWarsailsInhabitableIslands
                    IslandNavMeshOverlay.TryGetIsland(settlement.Position, out island);
         }
 
+        internal static bool IsManagedIslandTown(Settlement settlement)
+        {
+            return IsPlayerSettlement(settlement) &&
+                   settlement.IsTown &&
+                   IsIslandSettlement(settlement, out IslandRecord _);
+        }
+
+        internal static bool TryResolveNavalPosition(
+            CampaignVec2 position,
+            out CampaignVec2 resolved)
+        {
+            resolved = CampaignVec2.Invalid;
+            if (position.IsOnLand ||
+                !position.ToVec2().IsValid ||
+                position.ToVec2() == Vec2.Zero ||
+                Campaign.Current?.MapSceneWrapper == null)
+            {
+                return false;
+            }
+
+            // Saved face indices can belong to the map from before its island
+            // surfaces were imported. Preserve the coordinates, not that index.
+            CampaignVec2 current = new CampaignVec2(position.ToVec2(), false);
+            if (!current.IsValid() ||
+                !NavigationHelper.IsPositionValidForNavigationType(
+                    current,
+                    MobileParty.NavigationType.Naval))
+            {
+                return false;
+            }
+
+            resolved = current;
+            return true;
+        }
+
+        internal static bool TryGetNavalPathDistance(
+            CampaignVec2 start,
+            CampaignVec2 end,
+            out float distance)
+        {
+            distance = float.MaxValue;
+            if (!TryResolveNavalPosition(start, out CampaignVec2 seaStart) ||
+                !TryResolveNavalPosition(end, out CampaignVec2 seaEnd))
+            {
+                return false;
+            }
+
+            var models = Campaign.Current.Models;
+            var navigation = models.PartyNavigationModel;
+            var distances = models.MapDistanceModel;
+            if (!Campaign.Current.MapSceneWrapper.GetPathDistanceBetweenAIFaces(
+                    seaStart.Face,
+                    seaEnd.Face,
+                    seaStart.ToVec2(),
+                    seaEnd.ToVec2(),
+                    navigation.GetEmbarkDisembarkThresholdDistance(),
+                    Campaign.PathFindingMaxCostLimit,
+                    out float actualDistance,
+                    navigation.GetInvalidTerrainTypesForNavigationType(
+                        MobileParty.NavigationType.Naval),
+                    distances.RegionSwitchCostFromLandToSea,
+                    distances.RegionSwitchCostFromSeaToLand) ||
+                float.IsNaN(actualDistance) ||
+                float.IsInfinity(actualDistance) ||
+                actualDistance < 0f ||
+                actualDistance == float.MaxValue)
+            {
+                return false;
+            }
+
+            distance = actualDistance;
+            return true;
+        }
+
         internal static void RepairPort(Settlement settlement, IslandRecord island)
         {
             if (settlement == null ||
@@ -62,27 +136,37 @@ namespace BLWarsailsInhabitableIslands
                 return;
             }
 
+            CampaignVec2 existing = settlement.PortPosition;
+            if (TryResolveNavalPosition(existing, out CampaignVec2 preserved))
+            {
+                if (!settlement.HasPort ||
+                    !existing.IsValid() ||
+                    existing.Face.FaceIndex != preserved.Face.FaceIndex ||
+                    existing.Face.FaceGroupIndex != preserved.Face.FaceGroupIndex)
+                {
+                    settlement.SetPortPosition(preserved);
+                }
+
+                return;
+            }
+
             Vec2 preferred = GetPreferredPortDirection(settlement, island);
             if (!IslandNavMeshOverlay.TryGetShoreRoute(
                     island,
                     preferred,
                     out CampaignVec2 seaPosition,
-                    out CampaignVec2 _))
+                    out CampaignVec2 _) ||
+                !TryResolveNavalPosition(seaPosition, out seaPosition))
             {
                 return;
             }
 
-            if (!settlement.HasPort ||
-                !settlement.PortPosition.IsValid() ||
-                DistanceSquared(settlement.PortPosition.ToVec2(), seaPosition.ToVec2()) > 0.25f)
+            settlement.SetPortPosition(seaPosition);
+            if (LoggedPorts.Add(settlement.StringId))
             {
-                settlement.SetPortPosition(seaPosition);
-                if (LoggedPorts.Add(settlement.StringId))
-                {
-                    Debug.Print(
-                        "[BLWarsailsInhabitableIslands] Assigned an island port to " +
-                        settlement.StringId + ".");
-                }
+                Debug.Print(
+                    "[BLWarsailsInhabitableIslands] Assigned an island port to " +
+                    settlement.StringId + ".");
             }
         }
 
@@ -234,6 +318,30 @@ namespace BLWarsailsInhabitableIslands
         nameof(AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty))]
     internal static class IslandSettlementNavigationScorePatch
     {
+        [HarmonyPrefix]
+        private static bool Prefix(
+            MobileParty mobileParty,
+            Settlement settlement,
+            bool isTargetingPort,
+            ref MobileParty.NavigationType bestNavigationType,
+            ref float bestNavigationDistance,
+            ref bool isFromPort)
+        {
+            if (!IslandConvoyRouting.IsNavalConvoy(mobileParty) ||
+                !IslandConvoyRouting.IsIslandRoute(mobileParty, settlement))
+            {
+                return true;
+            }
+
+            if (IsEligibleConvoyDestination(mobileParty, settlement, isTargetingPort))
+            {
+                return true;
+            }
+
+            RejectRoute(ref bestNavigationType, ref bestNavigationDistance, ref isFromPort);
+            return false;
+        }
+
         [HarmonyPostfix]
         private static void Postfix(
             MobileParty mobileParty,
@@ -243,6 +351,23 @@ namespace BLWarsailsInhabitableIslands
             ref float bestNavigationDistance,
             ref bool isFromPort)
         {
+            if (IslandConvoyRouting.IsNavalConvoy(mobileParty))
+            {
+                if (IslandConvoyRouting.IsIslandRoute(mobileParty, settlement))
+                {
+                    RepairConvoyScore(
+                        mobileParty,
+                        settlement,
+                        isTargetingPort,
+                        ref bestNavigationType,
+                        ref bestNavigationDistance,
+                        ref isFromPort);
+                }
+
+                // Naval convoys cannot use the island-center land/sea estimate.
+                return;
+            }
+
             if (mobileParty == null ||
                 !IslandSettlementIntegration.IsIslandSettlement(
                     settlement,
@@ -280,6 +405,82 @@ namespace BLWarsailsInhabitableIslands
                     mobileParty.CurrentSettlement.HasPort;
             }
         }
+
+        private static bool IsEligibleConvoyDestination(
+            MobileParty mobileParty,
+            Settlement settlement,
+            bool isTargetingPort)
+        {
+            return settlement != null &&
+                   isTargetingPort &&
+                   settlement.HasPort &&
+                   mobileParty.HasNavalNavigationCapability &&
+                   !IslandConvoyRouting.IsRejectedRoute(mobileParty, settlement) &&
+                   IslandSettlementIntegration.TryResolveNavalPosition(
+                       settlement.PortPosition,
+                       out CampaignVec2 _);
+        }
+
+        private static void RepairConvoyScore(
+            MobileParty mobileParty,
+            Settlement settlement,
+            bool isTargetingPort,
+            ref MobileParty.NavigationType bestNavigationType,
+            ref float bestNavigationDistance,
+            ref bool isFromPort)
+        {
+            if (!IsEligibleConvoyDestination(mobileParty, settlement, isTargetingPort))
+            {
+                RejectRoute(ref bestNavigationType, ref bestNavigationDistance, ref isFromPort);
+                return;
+            }
+
+            if (mobileParty.IsCurrentlyAtSea)
+            {
+                // Visiting a port does not require an already afloat convoy to
+                // perform the native land-to-sea departure transition again.
+                isFromPort = false;
+            }
+
+            if (bestNavigationType == MobileParty.NavigationType.Naval &&
+                !float.IsNaN(bestNavigationDistance) &&
+                !float.IsInfinity(bestNavigationDistance) &&
+                bestNavigationDistance >= 0f &&
+                bestNavigationDistance < Campaign.MapDiagonal * 5f)
+            {
+                return;
+            }
+
+            Settlement current = mobileParty.CurrentSettlement;
+            CampaignVec2 start = current == null
+                ? mobileParty.Position
+                : current.PortPosition;
+            if ((current != null && !current.HasPort) ||
+                !IslandSettlementIntegration.TryGetNavalPathDistance(
+                    start,
+                    settlement.PortPosition,
+                    out float distance))
+            {
+                RejectRoute(ref bestNavigationType, ref bestNavigationDistance, ref isFromPort);
+                return;
+            }
+
+            // Native ship-distance amplification is exactly one for parties
+            // without land capability, including these naval caravans.
+            bestNavigationType = MobileParty.NavigationType.Naval;
+            bestNavigationDistance = distance;
+            isFromPort = current != null && !mobileParty.IsCurrentlyAtSea;
+        }
+
+        private static void RejectRoute(
+            ref MobileParty.NavigationType bestNavigationType,
+            ref float bestNavigationDistance,
+            ref bool isFromPort)
+        {
+            bestNavigationType = MobileParty.NavigationType.None;
+            bestNavigationDistance = float.MaxValue;
+            isFromPort = false;
+        }
     }
 
     [HarmonyPatch(
@@ -294,7 +495,9 @@ namespace BLWarsailsInhabitableIslands
             ref MobileParty.NavigationType bestNavigationType,
             ref float bestNavigationDistance)
         {
-            if (mobileParty == null || toMobileParty == null)
+            if (mobileParty == null ||
+                toMobileParty == null ||
+                IslandConvoyRouting.IsNavalConvoy(mobileParty))
             {
                 return;
             }

@@ -1,5 +1,13 @@
 # Inhabitable Isles release validation
 
+## v0.9.29 island convoy candidate
+
+On December 19, 2026, the exact Bannerlord 1.5.7 / War Sails 1.3.7 build, static and fleet checks, and all 103 compatibility assertions passed. The convoy probes exercised native order setters with map and campaign-time fixtures. They covered inbound and outbound port orders, refusal of a synthetic route when sea pathfinding fails, preservation of a valid selected port, and stalled-route retry and rejection.
+
+The verified ZIP hash is `3BAA911367BA355146ACB098D6A4BD40F82EBD029E5F67871EEEE24F20E77684`. The module DLL hash is `F96520A42A6CD36F9BBF1DB9E9CF790DF5E241BDAB63B59BB0FBDF78D955DFFD`.
+
+The affected save and incident logs were unavailable. Confirming live arrival, departure and recovery of the existing convoy pile remains a campaign test. The candidate is staged for release.
+
 ## v0.9.28 companion patrol update
 
 On December 13, 2026, the exact Bannerlord 1.5.7 / War Sails 1.3.7 build, static and fleet checks, and all 76 compatibility assertions passed. The patrol probe reproduced the native exception before patching, verified delegation to the base radius, checked threat scaling for a patrol with a target, and confirmed that a settlement patrol keeps its town and port through the captured and resumed order. The in-game companion patrol retest is pending.

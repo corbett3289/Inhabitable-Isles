@@ -12,7 +12,7 @@ namespace BLWarsailsInhabitableIslands
 {
     internal static class IslandCompatibility
     {
-        internal const string ReleaseVersion = "0.9.28";
+        internal const string ReleaseVersion = "0.9.29";
         internal const string TargetBannerlordVersion = "1.5.7";
         internal const string TargetWarSailsVersion = "1.3.7";
         internal const string TargetPlayerSettlementVersion = "7.5.0";
