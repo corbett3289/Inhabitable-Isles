@@ -6,7 +6,13 @@ On December 19, 2026, the exact Bannerlord 1.5.7 / War Sails 1.3.7 build, static
 
 The verified ZIP hash is `3BAA911367BA355146ACB098D6A4BD40F82EBD029E5F67871EEEE24F20E77684`. The module DLL hash is `F96520A42A6CD36F9BBF1DB9E9CF790DF5E241BDAB63B59BB0FBDF78D955DFFD`.
 
-The affected save and incident logs were unavailable. Confirming live arrival, departure and recovery of the existing convoy pile remains a campaign test. The candidate is staged for release.
+The affected save and incident logs were unavailable. Confirming live arrival, departure and recovery of the existing convoy pile remains a campaign test.
+
+Steam accepted v0.9.29 on Workshop item **3767263102** at 11:35 a.m. Eastern on December 19, 2026. The submitted update showed manifest **7534883767553554389** awaiting moderation. A fresh Steam download returned last-approved v0.9.26, manifest **7357249617665249551**, with all five files matching the saved rollback copy. The submitted title, tags, preview, and required items were verified.
+
+Nexus Mods listed v0.9.29 as the primary download for mod **14504**, file **77230**, with v0.9.28 under Old files. The public description and changelog reflect the convoy update. The file was undergoing Nexus scanning when checked.
+
+The annotated GitHub tag `v0.9.29` identifies the source used for the verified package at commit `620342d4a1652b668eaebc7d5cf612e4c9fae1bd`.
 
 ## v0.9.28 companion patrol update
 
